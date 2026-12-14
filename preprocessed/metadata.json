@@ -1,0 +1,37 @@
+{
+  "label_map": {
+    "negative": 0,
+    "neutral": 1,
+    "positive": 2
+  },
+  "vocab_size": 5137,
+  "max_len": 31,
+  "padding": "pre",
+  "truncating": "post",
+  "pad_id": 0,
+  "oov_id": 1,
+  "class_weight": {
+    "0": 0.5244,
+    "1": 1.5997,
+    "2": 2.1367
+  },
+  "oov_rate": {
+    "train": 0.0292,
+    "val": 0.047,
+    "test": 0.0463
+  },
+  "seed": 42,
+  "train_len_stats": {
+    "mean": 18.74,
+    "p95": 28,
+    "max": 37
+  },
+  "cleaning": [
+    "html.unescape",
+    "URLs -> 'http'",
+    "mentions -> '@user'",
+    "drop texts with conflicting labels",
+    "drop duplicate texts (after normalization)",
+    "RNN only: lowercase, repeated chars capped at 2, words with < 2 train occurrences -> <oov>"
+  ]
+}
