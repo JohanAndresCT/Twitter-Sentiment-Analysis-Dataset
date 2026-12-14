@@ -1,3 +1,32 @@
+# Resultados generados por el entrenamiento (modelos, métricas, figuras)
 artifacts/
+
+# Python
 __pycache__/
 *.py[cod]
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Datos descargados con download_data_rnn (copia cruda de Kaggle)
+data/raw/
+
+# Modelos guardados fuera de artifacts/
+*.keras
+*.h5
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.github/modernize/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs de TensorBoard
+logs/
