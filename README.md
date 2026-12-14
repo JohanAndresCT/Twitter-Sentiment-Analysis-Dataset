@@ -378,8 +378,8 @@ presentación de máximo 10 minutos con demo ejecutable.
 ### Datos de entrada
 
 El MLP usa TF-IDF, pero las RNN necesitan la secuencia de palabras en orden.
-Por eso tienen un preprocesamiento propio (`src/preprocess_rnn`), cuyo
-resultado está en `preprocessed/`:
+Por eso tienen un preprocesamiento propio (`src/preprocess_rnn`), el mismo
+para la RNN simple y la GRU, cuyo resultado está en `preprocessed/`:
 
 ```text
 preprocessed/
@@ -489,10 +489,9 @@ model.fit(
 )
 ```
 
-`vocab_size` y `max_len` se leen de `metadata.json`; no se deben escribir a
-mano. Si se genera otra versión del preprocesamiento (por ejemplo una para la
-GRU con padding `"post"`), se guarda en otra carpeta y se pasa su nombre a
-`cargar_config`.
+Los dos modelos usan exactamente los mismos datos de `preprocessed/`, así la
+única diferencia entre ellos es la capa recurrente. `vocab_size` y `max_len`
+se leen de `metadata.json`; no se deben escribir a mano.
 
 Todos los hiperparámetros se pueden cambiar al construir el modelo:
 
