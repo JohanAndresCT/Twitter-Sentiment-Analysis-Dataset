@@ -15,19 +15,19 @@ solo cambia la capa recurrente:
                      -> Dropout -> Dense(3, softmax)
 
 Entrada: secuencias de enteros de largo ``max_len`` generadas por
-``src/preprocess_rnn`` (carpeta ``preprocessed/``). El id 0 es padding; el
+``src/entrega2_rnn/preprocess.py`` (carpeta ``preprocessed/``). El id 0 es padding; el
 Embedding usa ``mask_zero=True`` para que la red ignore esas posiciones.
 
 Uso típico (en train.py o en un notebook):
 
-    from model_rnn import cargar_config, construir_modelo
+    from model import cargar_config, construir_modelo
     cfg = cargar_config("preprocessed")
     model = construir_modelo("gru", **cfg, units=64)
 
 Para ver la arquitectura y el número de parámetros de ambos modelos (útil
 para el reporte):
 
-    python src/model_rnn.py
+    python src/entrega2_rnn/model.py
 """
 
 import json
@@ -37,7 +37,7 @@ from pathlib import Path
 from tensorflow import keras
 from tensorflow.keras import layers
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent  # raíz del proyecto
 
 # Keras 3 avisa que SimpleRNN/GRU "no soportan masking". Es una falsa alarma:
 # las capas recurrentes sí usan la máscara del Embedding (se comprobó que
@@ -97,11 +97,23 @@ def _construir(capa_recurrente, nombre, vocab_size, max_len, num_classes=3,
                dropout_embedding=DEFAULTS["dropout_embedding"],
                dropout=DEFAULTS["dropout"],
                learning_rate=DEFAULTS["learning_rate"],
-               clipnorm=DEFAULTS["clipnorm"]):
-    """Arma y compila la red común a ambos modelos."""
+               clipnorm=DEFAULTS["clipnorm"],
+               embeddings=None,
+               entrenar_embedding=True):
+    """Arma y compila la red común a ambos modelos.
+
+    ``embeddings``: matriz (vocab_size, dim) de vectores preentrenados (por
+    ejemplo GloVe Twitter, ver glove.py). Si se pasa, el Embedding arranca con
+    esos vectores en vez de aleatorios, y ``embedding_dim`` se toma de la
+    matriz. ``entrenar_embedding=False`` los deja fijos durante el
+    entrenamiento; ``True`` los ajusta (fine-tuning).
+    """
+    if embeddings is not None:
+        embedding_dim = embeddings.shape[1]
     inputs = keras.Input(shape=(max_len,), dtype="int32", name="tokens")
-    x = layers.Embedding(vocab_size, embedding_dim, mask_zero=True,
-                         name="embedding")(inputs)
+    embedding = layers.Embedding(vocab_size, embedding_dim, mask_zero=True,
+                                 trainable=entrenar_embedding, name="embedding")
+    x = embedding(inputs)
     x = layers.SpatialDropout1D(dropout_embedding, name="dropout_embedding")(x)
 
     for i in range(num_capas):
@@ -118,6 +130,10 @@ def _construir(capa_recurrente, nombre, vocab_size, max_len, num_classes=3,
     outputs = layers.Dense(num_classes, activation="softmax", name="salida")(x)
 
     model = keras.Model(inputs, outputs, name=f"twitter_sentiment_{nombre}")
+    if embeddings is not None:
+        # Se copian los pesos después de construir la capa (y no con un
+        # inicializador) para no guardar la matriz dentro de la config del modelo.
+        embedding.set_weights([embeddings])
     model.compile(
         # clipnorm limita la norma del gradiente: evita la explosión de
         # gradientes típica de las RNN al propagar en el tiempo (BPTT).

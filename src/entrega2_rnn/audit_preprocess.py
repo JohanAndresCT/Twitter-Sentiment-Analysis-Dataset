@@ -1,11 +1,11 @@
 """
-Audit the output of preprocess_rnn.py.
+Audit the output of preprocess.py.
 
 Runs automatic checks (shapes, label values, ID ranges, padding, leakage,
 consistency between files) and prints decoded examples for a human look.
 
-    python audit_preprocessed.py                    # audits ./preprocessed
-    python audit_preprocessed.py --dir preprocessed --examples 8
+    python src/entrega2_rnn/audit_preprocess.py                    # audits ./preprocessed
+    python src/entrega2_rnn/audit_preprocess.py --dir preprocessed --examples 8
 """
 
 import argparse
@@ -99,13 +99,13 @@ def main(folder: str, n_examples: int, seed: int):
 
     print("\n6. Re-encoding check (csv text -> tokens -> IDs must equal npz)")
     try:
-        from preprocess_rnn import tokenize_rnn, encode
+        from preprocess import tokenize_rnn, encode
         for k in SPLITS:
             X2 = encode([tokenize_rnn(t) for t in csvs[k]["text"]], vocab, max_len)
             diff = (X2 != d[f"X_{k}"]).any(1).sum()
             check(diff == 0, f"{k}: re-encoded csv matches npz ({diff} rows differ)")
     except ImportError:
-        print("  SKIP  preprocess_rnn.py not importable from here")
+        print("  SKIP  preprocess.py not importable from here")
 
     print("\n7. Metadata")
     y = d["y_train"]

@@ -4,7 +4,7 @@ La selección de configuraciones se hace con el conjunto de validación. El
 conjunto de test se reserva para la evaluación final del modelo seleccionado.
 
 Ejecutar desde la raíz del proyecto:
-    python src/experiments.py
+    python src/entrega1_mlp/experiments.py
 """
 
 import random
@@ -20,8 +20,8 @@ from model import construir_mlp
 from preprocess import cargar_datos
 
 SEED = 42
-ROOT = Path(__file__).resolve().parent.parent
-ARTIFACTS = ROOT / "artifacts"
+ROOT = Path(__file__).resolve().parent.parent.parent  # raíz del proyecto
+ARTIFACTS = ROOT / "artifacts" / "entrega1"
 
 CONFIGURACIONES = [
     {
@@ -105,7 +105,7 @@ def main():
     tabla = pd.DataFrame(resultados).sort_values(
         "val_f1_macro", ascending=False
     )
-    ARTIFACTS.mkdir(exist_ok=True)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
     tabla.to_csv(ARTIFACTS / "experiments.csv", index=False)
     print(tabla.to_string(index=False))
     print(f"\nResultados guardados en {ARTIFACTS / 'experiments.csv'}")

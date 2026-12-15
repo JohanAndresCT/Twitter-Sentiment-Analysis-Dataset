@@ -1,7 +1,7 @@
 """
 Preprocessing for the Twitter US Airline Sentiment dataset (vanilla RNN).
 
-Reads data/raw/Tweets.csv (made by download_data.py), cleans it, makes stratified
+Reads data/raw/Tweets.csv (made by src/entrega2_rnn/download_data.py), cleans it, makes stratified
 train/val/test splits, and turns the text into padded integer sequences.
 
 Two stages, matching how the work is split:
@@ -12,10 +12,10 @@ Two stages, matching how the work is split:
                  padded integer sequences)
 
 Usage:
-    python preprocess_rnn.py                       # uses data/raw/Tweets.csv
-    python preprocess_rnn.py --data archive1.zip   # a zip or folder also works
+    python src/entrega2_rnn/preprocess.py                       # uses data/raw/Tweets.csv
+    python src/entrega2_rnn/preprocess.py --data archive1.zip   # a zip or folder also works
 In a notebook you can also do:
-    from preprocess_rnn import run; run("data/raw/Tweets.csv")
+    from preprocess import run; run("data/raw/Tweets.csv")
 """
 
 import argparse
@@ -67,7 +67,7 @@ def load_data(source: str) -> pd.DataFrame:
         if source.is_dir():
             source = source / "Tweets.csv"
         if not source.exists():
-            raise FileNotFoundError(f"{source} not found - run download_data.py first")
+            raise FileNotFoundError(f"{source} not found - run src/entrega2_rnn/download_data.py first")
         df = pd.read_csv(source)
     return df[["tweet_id", "text", "airline_sentiment"]].rename(
         columns={"airline_sentiment": "sentiment"})

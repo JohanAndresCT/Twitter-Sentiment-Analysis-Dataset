@@ -1,0 +1,21 @@
+modelo,experimento,configuracion,parametros,epocas,val_accuracy,val_f1_macro,val_f1_weighted,mejor_val_loss,segundos
+GRU,glove_ajustable,emb=glove-ajustable units=64 capas=1 bi=False drop=0.3 lr=0.001,545767,7,0.8173,0.7711,0.8173,0.4651,20.0
+GRU,glove_fijo,emb=glove-fijo units=64 capas=1 bi=False drop=0.3 lr=0.001,545767,16,0.8136,0.7565,0.8111,0.4673,35.5
+GRU,menos_unidades,emb=100 units=32 capas=1 bi=False drop=0.3 lr=0.001,526663,5,0.8009,0.7541,0.8033,0.4923,11.4
+GRU,bidireccional,emb=100 units=64 capas=1 bi=True drop=0.3 lr=0.001,577831,5,0.8065,0.754,0.8072,0.4791,20.4
+GRU,base,emb=100 units=64 capas=1 bi=False drop=0.3 lr=0.001,545767,5,0.8023,0.7509,0.8033,0.495,12.6
+GRU,lr_bajo,emb=100 units=64 capas=1 bi=False drop=0.3 lr=0.0005,545767,6,0.8009,0.7505,0.8031,0.5099,17.9
+GRU,mas_dropout,emb=100 units=64 capas=1 bi=False drop=0.5 lr=0.001,545767,5,0.8023,0.7504,0.8028,0.4902,13.9
+GRU,embedding_50,emb=50 units=64 capas=1 bi=False drop=0.3 lr=0.001,279317,5,0.7991,0.7457,0.8,0.4912,15.4
+GRU,mas_unidades,emb=100 units=128 capas=1 bi=False drop=0.3 lr=0.001,602407,4,0.786,0.7389,0.7904,0.5189,14.7
+GRU,dos_capas,emb=100 units=64 capas=2 bi=False drop=0.3 lr=0.001,570727,4,0.7855,0.7368,0.7886,0.5155,17.6
+SimpleRNN,glove_ajustable,emb=glove-ajustable units=64 capas=1 bi=False drop=0.3 lr=0.001,524455,11,0.8005,0.7568,0.8044,0.521,17.2
+SimpleRNN,base,emb=100 units=64 capas=1 bi=False drop=0.3 lr=0.001,524455,5,0.8009,0.7466,0.8024,0.4881,9.6
+SimpleRNN,dos_capas,emb=100 units=64 capas=2 bi=False drop=0.3 lr=0.001,532711,5,0.7949,0.7436,0.7973,0.5063,12.5
+SimpleRNN,lr_bajo,emb=100 units=64 capas=1 bi=False drop=0.3 lr=0.0005,524455,5,0.7869,0.7424,0.7937,0.5255,9.6
+SimpleRNN,mas_unidades,emb=100 units=128 capas=1 bi=False drop=0.3 lr=0.001,543399,5,0.7995,0.7422,0.7983,0.4932,10.8
+SimpleRNN,menos_unidades,emb=100 units=32 capas=1 bi=False drop=0.3 lr=0.001,518055,6,0.7869,0.7363,0.7915,0.548,9.5
+SimpleRNN,embedding_50,emb=50 units=64 capas=1 bi=False drop=0.3 lr=0.001,264405,6,0.7981,0.7348,0.7953,0.5097,9.1
+SimpleRNN,bidireccional,emb=100 units=64 capas=1 bi=True drop=0.3 lr=0.001,535207,4,0.7636,0.7197,0.771,0.558,10.0
+SimpleRNN,glove_fijo,emb=glove-fijo units=64 capas=1 bi=False drop=0.3 lr=0.001,524455,8,0.7813,0.7183,0.7791,0.5648,10.1
+SimpleRNN,mas_dropout,emb=100 units=64 capas=1 bi=False drop=0.5 lr=0.001,524455,4,0.7706,0.6906,0.7607,0.5634,7.7

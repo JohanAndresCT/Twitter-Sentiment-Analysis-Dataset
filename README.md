@@ -23,38 +23,47 @@ El flujo de la Entrega 1 utiliza:
 ## Estructura del proyecto
 
 ```text
-data/
-  Tweets.csv       Dataset original
-  train.csv        Datos de entrenamiento
-  val.csv          Datos de validación
-  test.csv         Datos de prueba
-
 src/
-  make_split.py    Generación de los splits
-  preprocess.py    Limpieza y vectorización TF-IDF
-  model.py         Construcción del MLP
-  train.py         Entrenamiento y guardado del modelo
-  evaluate.py      Métricas y figuras de evaluación
-  predict.py       Demo para clasificar tweets nuevos
-  experiments.py   Comparación de configuraciones del MLP
-  preprocess_rnn        Preprocesamiento para las RNN (Entrega 2)
-  audit_preprocess_rnn  Verificación de los datos preprocesados
-  download_data_rnn     Descarga del dataset desde Kaggle
-  model_rnn.py          Modelos SimpleRNN y GRU (Entrega 2)
+  entrega1_mlp/          Entrega 1: MLP con TF-IDF
+    make_split.py        Generación de los splits (data/train|val|test.csv)
+    preprocess.py        Limpieza y vectorización TF-IDF
+    model.py             Construcción del MLP
+    train.py             Entrenamiento y guardado del modelo
+    evaluate.py          Métricas y figuras de evaluación
+    predict.py           Demo para clasificar tweets nuevos
+    experiments.py       Comparación de configuraciones del MLP
+  entrega2_rnn/          Entrega 2: SimpleRNN y GRU
+    download_data.py     Descarga del dataset desde Kaggle
+    preprocess.py        Preprocesamiento para las RNN (genera preprocessed/)
+    audit_preprocess.py  Verificación de los datos preprocesados
+    model.py             Modelos SimpleRNN y GRU
+    common.py            Utilidades compartidas (rutas, datos, entrenamiento)
+    glove.py             Matriz de embeddings preentrenados GloVe Twitter
+    experiments.py       Ajuste de hiperparámetros
+    train.py             Entrenamiento de los modelos finales
+    evaluate.py          Evaluación en test y comparación con el MLP
+    semillas.py          Robustez: varias semillas, media ± desviación
+    predict.py           Demo con la SimpleRNN / GRU
 
-preprocessed/          Datos listos para las RNN (Entrega 2)
-  rnn_data.npz
-  vocab.json
-  metadata.json
-  clean_splits/
+data/
+  Tweets.csv             Dataset original
+  train.csv, val.csv, test.csv   Splits de la Entrega 1
+  entrega1/              Tabla de experimentos del MLP
+  entrega2/              Experimentos, mejor configuración y comparación de modelos
 
-artifacts/
-  best_model.keras
-  preprocessing.pkl
-  metrics.json
-  classification_report.txt
-  confusion_matrix.png
-  loss_curves.png
+preprocessed/            Datos listos para las RNN (Entrega 2)
+  rnn_data.npz, vocab.json, metadata.json, clean_splits/
+  glove_twitter_100d.npy, glove_cobertura.json   Embeddings GloVe del vocabulario
+
+notebooks/               EDA y MLP (Entrega 1)
+
+figuras/
+  entrega1/              EDA, curvas y matriz de confusión del MLP
+  entrega2/              Curvas, matrices, experimentos y comparación
+
+artifacts/               Modelos entrenados (no se suben a Git)
+  entrega1/              best_model.keras, preprocessing.pkl, metrics.json, ...
+  entrega2/              rnn.keras, gru.keras, mlp.keras, historiales, ...
 ```
 
 La carpeta `artifacts/` se crea después del entrenamiento y está ignorada por
@@ -114,7 +123,7 @@ text,airline_sentiment
 Si es necesario regenerar los splits a partir de `Tweets.csv`, ejecutar:
 
 ```powershell
-python src/make_split.py
+python src/entrega1_mlp/make_split.py
 ```
 
 El script utiliza una semilla fija (`42`) y división estratificada para conservar
@@ -125,7 +134,7 @@ la proporción de clases.
 Ejecutar:
 
 ```powershell
-python src/train.py
+python src/entrega1_mlp/train.py
 ```
 
 El entrenamiento:
@@ -144,13 +153,13 @@ El MLP actual tiene:
 - Primera capa oculta: 128 neuronas.
 - Segunda capa oculta: 64 neuronas.
 - Activación: ReLU.
-- Dropout: 0.3.
+- Dropout: 0.5.
 - Optimizador: Adam.
-- Learning rate: 0.001.
+- Learning rate: 0.0001.
 - Batch size: 64.
 - Máximo de épocas: 20.
 
-Al terminar deben existir en `artifacts/`:
+Al terminar deben existir en `artifacts/entrega1/`:
 
 ```text
 best_model.keras
@@ -167,16 +176,16 @@ El archivo `best_model.keras` es el que se utiliza para evaluar y predecir.
 Después del entrenamiento, ejecutar:
 
 ```powershell
-python src/evaluate.py
+python src/entrega1_mlp/evaluate.py
 ```
 
 Este comando evalúa el modelo sobre `data/test.csv` y genera:
 
 ```text
-artifacts/metrics.json
-artifacts/classification_report.txt
-artifacts/confusion_matrix.png
-artifacts/loss_curves.png
+artifacts/entrega1/metrics.json
+artifacts/entrega1/classification_report.txt
+artifacts/entrega1/confusion_matrix.png
+artifacts/entrega1/loss_curves.png
 ```
 
 También imprime las métricas principales en la terminal.
@@ -196,8 +205,8 @@ También imprime las métricas principales en la terminal.
 Para leer rápidamente las métricas:
 
 ```powershell
-Get-Content artifacts\metrics.json
-Get-Content artifacts\classification_report.txt
+Get-Content artifacts\entrega1\metrics.json
+Get-Content artifacts\entrega1\classification_report.txt
 ```
 
 Como referencia, una ejecución validada produjo aproximadamente:
@@ -209,21 +218,23 @@ f1_weighted: 0.7738
 n_test:      2168
 ```
 
-Los valores pueden variar si se modifican los hiperparámetros, los datos o la
-versión de las dependencias.
+Esos son los valores reportados en la Entrega 1. Con el entorno actual
+(TensorFlow 2.22) la misma ejecución da `accuracy 0.7837`, `f1_macro 0.7382`
+y `f1_weighted 0.7874`: los valores pueden variar si se modifican los
+hiperparámetros, los datos o la versión de las dependencias.
 
 ## 5. Ejecutar el demo de predicción
 
 El programa recibe el texto del tweet como argumento:
 
 ```powershell
-python src/predict.py "I love this airline and the flight was excellent"
+python src/entrega1_mlp/predict.py "I love this airline and the flight was excellent"
 ```
 
 También acepta tweets con espacios y menciones:
 
 ```powershell
-python src/predict.py "@JetBlue I love this amazing flight!"
+python src/entrega1_mlp/predict.py "@JetBlue I love this amazing flight!"
 ```
 
 El resultado esperado tiene este formato:
@@ -250,19 +261,19 @@ python -m pip install -r requirements.txt
 ### Paso 2: entrenar
 
 ```powershell
-python src/train.py
+python src/entrega1_mlp/train.py
 ```
 
 Verificar que el comando termine mostrando:
 
 ```text
-Modelo y artefactos guardados en ...\artifacts
+Modelo y artefactos guardados en ...\artifacts\entrega1
 ```
 
 ### Paso 3: confirmar los artefactos
 
 ```powershell
-Get-ChildItem artifacts
+Get-ChildItem artifacts\entrega1
 ```
 
 Deben aparecer el modelo, el preprocesamiento y los archivos de historial.
@@ -270,7 +281,7 @@ Deben aparecer el modelo, el preprocesamiento y los archivos de historial.
 ### Paso 4: evaluar
 
 ```powershell
-python src/evaluate.py
+python src/entrega1_mlp/evaluate.py
 ```
 
 Verificar que:
@@ -283,9 +294,9 @@ Verificar que:
 ### Paso 5: comprobar la demo
 
 ```powershell
-python src/predict.py "My flight was delayed and the service was terrible"
-python src/predict.py "The flight was okay, nothing special"
-python src/predict.py "The airline was excellent and very helpful"
+python src/entrega1_mlp/predict.py "My flight was delayed and the service was terrible"
+python src/entrega1_mlp/predict.py "The flight was okay, nothing special"
+python src/entrega1_mlp/predict.py "The airline was excellent and very helpful"
 ```
 
 Las predicciones no tienen que ser perfectas, pero deberían producir una clase
@@ -302,13 +313,13 @@ python -m pip install -r requirements.txt
 python -c "import tensorflow"
 ```
 
-### `Faltan artefactos. Ejecuta primero: python src/train.py`
+### `Faltan artefactos. Ejecuta primero: python src/entrega1_mlp/train.py`
 
 El modelo todavía no fue entrenado o se eliminó la carpeta `artifacts/`.
 Ejecutar:
 
 ```powershell
-python src/train.py
+python src/entrega1_mlp/train.py
 ```
 
 ### El entrenamiento tarda varios minutos
@@ -323,7 +334,7 @@ continuar utilizando CPU.
 
 ## Cambiar el modelo para experimentar
 
-La arquitectura se cambia en [`src/model.py`](src/model.py). Por ejemplo:
+La arquitectura se cambia en [`src/entrega1_mlp/model.py`](src/entrega1_mlp/model.py). Por ejemplo:
 
 ```python
 model = construir_mlp(
@@ -339,14 +350,14 @@ accuracy y, especialmente, F1 macro. El modelo seleccionado debe volver a
 entrenarse y evaluarse con:
 
 ```powershell
-python src/train.py
-python src/evaluate.py
+python src/entrega1_mlp/train.py
+python src/entrega1_mlp/evaluate.py
 ```
 
 Para ejecutar una comparación reproducible de tres configuraciones:
 
 ```powershell
-python src/experiments.py
+python src/entrega1_mlp/experiments.py
 ```
 
 El script compara la configuración base con una alternativa con mayor dropout
@@ -355,12 +366,12 @@ conjunto de validación y se ordenan por `val_f1_macro`. El resultado se guarda
 en:
 
 ```text
-artifacts/experiments.csv
+artifacts/entrega1/experiments.csv
 ```
 
 Esta tabla sirve para documentar el ajuste de parámetros en el reporte. Después
-de seleccionar una configuración, se debe ajustar `src/train.py`, entrenar de
-nuevo y ejecutar `src/evaluate.py` una sola vez sobre test para reportar el
+de seleccionar una configuración, se debe ajustar `src/entrega1_mlp/train.py`, entrenar de
+nuevo y ejecutar `src/entrega1_mlp/evaluate.py` una sola vez sobre test para reportar el
 resultado final.
 
 ## Entrega 2: modelos recurrentes (RNN y GRU)
@@ -378,7 +389,7 @@ presentación de máximo 10 minutos con demo ejecutable.
 ### Datos de entrada
 
 El MLP usa TF-IDF, pero las RNN necesitan la secuencia de palabras en orden.
-Por eso tienen un preprocesamiento propio (`src/preprocess_rnn`), el mismo
+Por eso tienen un preprocesamiento propio (`src/entrega2_rnn/preprocess.py`), el mismo
 para la RNN simple y la GRU, cuyo resultado está en `preprocessed/`:
 
 ```text
@@ -403,8 +414,7 @@ Resumen del preprocesamiento:
 Para verificar que los datos están bien:
 
 ```powershell
-cd src
-python audit_preprocess_rnn --dir ..\preprocessed
+python src/entrega2_rnn/audit_preprocess.py
 ```
 
 Los archivos `vocab.json` y los CSV se guardaron en UTF-8 (contienen emojis).
@@ -412,7 +422,7 @@ Al abrirlos desde Python usar siempre `encoding="utf-8"`.
 
 ### Arquitectura
 
-Los dos modelos están en [`src/model_rnn.py`](src/model_rnn.py) y tienen la
+Los dos modelos están en [`src/entrega2_rnn/model.py`](src/entrega2_rnn/model.py) y tienen la
 misma estructura; solo cambia la capa recurrente, para que la comparación
 entre "sin memoria" y "con memoria" sea justa:
 
@@ -465,7 +475,7 @@ Hiperparámetros por defecto:
 Ver la arquitectura y el número de parámetros de ambos modelos:
 
 ```powershell
-python src/model_rnn.py
+python src/entrega2_rnn/model.py
 ```
 
 Construir un modelo desde código (por ejemplo en el script de entrenamiento):
@@ -473,7 +483,7 @@ Construir un modelo desde código (por ejemplo en el script de entrenamiento):
 ```python
 import json
 import numpy as np
-from model_rnn import cargar_config, construir_modelo
+from model import cargar_config, construir_modelo   # src/entrega2_rnn/model.py
 
 cfg = cargar_config("preprocessed")      # vocab_size, max_len, num_classes
 data = np.load("preprocessed/rnn_data.npz")
@@ -500,9 +510,17 @@ model = construir_modelo("gru", **cfg, units=128, num_capas=2,
                          bidireccional=True, dropout=0.5)
 ```
 
+Con embeddings preentrenados GloVe Twitter (ver más abajo):
+
+```python
+from glove import cargar_glove
+model = construir_modelo("gru", **cfg, embeddings=cargar_glove(),
+                         entrenar_embedding=True)   # False = vectores fijos
+```
+
 ### Ajuste de parámetros
 
-`model_rnn.py` incluye `ESPACIO_BUSQUEDA` con los valores sugeridos para los
+`src/entrega2_rnn/model.py` incluye `ESPACIO_BUSQUEDA` con los valores sugeridos para los
 experimentos:
 
 | Parámetro       | Valores a probar    |
@@ -524,8 +542,118 @@ el resultado de cada modelo elegido.
   está al final (`"post"`). Con padding `"pre"` funciona igual, solo más
   lento. En CPU no hay diferencia.
 - Keras puede mostrar el aviso *"does not support masking"*. Es una falsa
-  alarma: se comprobó que el modelo ignora el padding. `model_rnn.py` lo
+  alarma: se comprobó que el modelo ignora el padding. `src/entrega2_rnn/model.py` lo
   oculta.
+
+### Entrenamiento, evaluación y demo
+
+Todo se ejecuta desde la raíz del proyecto, en este orden:
+
+```powershell
+python src/entrega2_rnn/experiments.py   # 1. ajuste de hiperparámetros (≈ 5 min en CPU)
+python src/entrega2_rnn/train.py         # 2. modelos finales: SimpleRNN, GRU y MLP
+python src/entrega2_rnn/evaluate.py      # 3. métricas en test, tabla comparativa y figuras
+python src/entrega2_rnn/semillas.py      # 4. robustez: 5 semillas por modelo (≈ 10 min)
+python src/entrega2_rnn/predict.py       # 5. demo interactiva
+```
+
+| Script | Qué hace | Genera |
+|---|---|---|
+| `src/entrega2_rnn/common.py` | Rutas, carga de datos y entrenamiento compartidos | — |
+| `src/entrega2_rnn/glove.py` | Matriz de embeddings GloVe Twitter para el vocabulario (ya generada) | `preprocessed/glove_twitter_100d.npy`, `preprocessed/glove_cobertura.json` |
+| `src/entrega2_rnn/experiments.py` | 10 configuraciones por modelo (un cambio a la vez sobre la base, incluido GloVe), elegidas por **F1 macro en validación** | `data/entrega2/experimentos_rnn.csv`, `data/entrega2/mejor_config_rnn.json` |
+| `src/entrega2_rnn/train.py` | Entrena la mejor SimpleRNN y GRU, y reentrena el MLP de la Entrega 1 con la misma división | `artifacts/entrega2/*.keras`, `history_*.csv` |
+| `src/entrega2_rnn/evaluate.py` | Evalúa los tres modelos finales en test | `data/entrega2/comparacion_modelos.csv`, `figuras/entrega2/*_rnn.png`, `figuras/entrega2/*_gru.png`, `figuras/entrega2/comparacion_modelos.png`, `figuras/entrega2/experimentos_rnn.png` |
+| `src/entrega2_rnn/semillas.py` | Entrena cada variante con 5 semillas y reporta media ± desviación en test | `data/entrega2/semillas.csv`, `data/entrega2/semillas_resumen.csv`, `figuras/entrega2/semillas.png` |
+| `src/entrega2_rnn/predict.py` | Demo: tweet → sentimiento, con la GRU, la SimpleRNN o ambas | — |
+
+Todos los entrenamientos usan `class_weight`, `batch_size = 64` y
+`EarlyStopping(val_loss, patience=3)` con los pesos de la mejor época
+(semilla 42, salvo en `semillas.py`).
+
+Demo:
+
+```powershell
+python src/entrega2_rnn/predict.py "@united my flight was delayed 3 hours"
+python src/entrega2_rnn/predict.py --modelo ambos "thank you, the crew was amazing!! :)"
+python src/entrega2_rnn/predict.py            # modo interactivo; línea vacía para salir
+```
+
+**¿Por qué se reentrena el MLP?** El MLP de la Entrega 1 usó otra división
+(`data/train|val|test.csv`), y algunos tweets de su train quedaron en el test
+de `preprocessed/`. Para comparar los tres modelos en el mismo test se
+reentrena con la misma arquitectura y TF-IDF, pero sobre la división nueva.
+
+### Embeddings preentrenados (GloVe Twitter)
+
+Además de aprender el Embedding desde cero, se probó iniciarlo con
+**GloVe Twitter** (Pennington, Socher y Manning, 2014; 100 dimensiones,
+entrenado con 2 000 millones de tweets), en dos modos:
+
+- `glove_fijo`: los vectores no cambian durante el entrenamiento.
+- `glove_ajustable`: los vectores se afinan con nuestros datos (fine-tuning).
+
+`glove.py` mapea los tokens especiales a los de GloVe (`@user` → `<user>`,
+`http` → `<url>`, números → `<number>`, `:)` → `<smile>`, `:(` → `<sadface>`,
+`<3` → `<heart>`) y encuentra vector para **4 925 de 5 135 palabras (95.9 %)**.
+Las que faltan son sobre todo emojis, hashtags compuestos (`unitedsucks`) y
+palabras rotas del dataset; esas arrancan con vectores aleatorios.
+
+La matriz resultante (`preprocessed/glove_twitter_100d.npy`, 2 MB) ya está en
+el repositorio, así que **no hace falta descargar GloVe** para entrenar. Solo
+para regenerarla: descargar `glove.twitter.27B.zip` (1,5 GB) de
+<https://nlp.stanford.edu/projects/glove/> (o del espejo oficial
+<https://huggingface.co/stanfordnlp/glove>) en `data/raw/glove/` y ejecutar
+`python src/entrega2_rnn/glove.py`.
+
+### Resultados
+
+**Ajuste de hiperparámetros** (F1 macro en validación, ver
+`data/entrega2/experimentos_rnn.csv` y `figuras/entrega2/experimentos_rnn.png`):
+en ambos modelos gana `glove_ajustable` (SimpleRNN 0.757, GRU 0.771). Sin
+GloVe, las mejores son la base para la SimpleRNN (0.747) y 32 unidades para la
+GRU (0.754). `glove_fijo` ayuda a la GRU pero no a la SimpleRNN.
+
+**Modelos finales en test** (2 141 tweets, semilla 42):
+
+| Modelo | Parámetros | Épocas | Accuracy | F1 macro | F1 negative | F1 neutral | F1 positive |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| MLP (TF-IDF) | 1 288 579 | 15 | 0.7894 | 0.7285 | 0.8741 | 0.6098 | 0.7016 |
+| SimpleRNN + GloVe | 524 455 | 11 | 0.7987 | 0.7404 | 0.8802 | 0.6258 | 0.7152 |
+| GRU + GloVe | 545 767 | 7 | **0.8108** | **0.7511** | **0.8856** | **0.6390** | **0.7286** |
+
+**Robustez con 5 semillas** (test, media ± desviación; ver
+`data/entrega2/semillas_resumen.csv` y `figuras/entrega2/semillas.png`):
+
+| Variante | F1 macro | Mín – máx | Accuracy |
+|---|---:|---:|---:|
+| MLP (TF-IDF) | 0.728 ± 0.002 | 0.726 – 0.731 | 0.789 ± 0.001 |
+| SimpleRNN (desde cero) | 0.723 ± 0.006 | 0.714 – 0.730 | 0.785 ± 0.008 |
+| SimpleRNN + GloVe | 0.738 ± 0.008 | 0.726 – 0.748 | 0.803 ± 0.004 |
+| GRU (desde cero) | 0.730 ± 0.005 | 0.723 – 0.734 | 0.792 ± 0.006 |
+| GRU + GloVe | **0.754 ± 0.004** | **0.750 – 0.760** | **0.813 ± 0.002** |
+
+Observaciones:
+
+- **GRU + GloVe es claramente el mejor modelo**: su peor ejecución (0.750)
+  supera a la mejor ejecución de cualquier modelo sin GloVe (0.734).
+- **GloVe aporta más que la arquitectura**: sube el F1 macro ≈ 0.015 en la
+  SimpleRNN y ≈ 0.024 en la GRU. Con solo ~10 000 tweets, partir de vectores
+  aprendidos de 2 000 millones de tweets da al modelo conocimiento previo de
+  qué palabras significan cosas parecidas.
+- **Sin GloVe, GRU, SimpleRNN y MLP quedan prácticamente empatados**
+  (0.723–0.730, con rangos que se solapan). Una sola ejecución no basta para
+  ordenarlos; por eso se repitió con varias semillas.
+- **La SimpleRNN casi no pierde frente a la GRU**: los tweets son cortos (≈ 19
+  tokens) y el padding `"pre"` deja las palabras cerca del estado final, así
+  que el desvanecimiento del gradiente casi no afecta. La GRU sí es más
+  estable entre semillas.
+- **La GRU aprovecha mejor los embeddings preentrenados**: con GloVe la
+  ventaja de la GRU sobre la SimpleRNN crece de 0.007 a 0.016.
+- Las RNN desde cero alcanzan su mejor `val_loss` en la época 2 y luego
+  sobreajustan; con GloVe entrenan más épocas antes de sobreajustar (ver
+  `figuras/entrega2/curvas_*.png`). `EarlyStopping` recupera la mejor época.
+- La clase más difícil para todos es `neutral` (F1 ≈ 0.61–0.64).
 
 ## Estado actual
 
@@ -544,7 +672,9 @@ Actualmente están implementados:
 Entrega 2:
 
 - Preprocesamiento para RNN y su auditoría (`preprocessed/`).
-- Modelos `SimpleRNN` y `GRU` (`src/model_rnn.py`).
-- Pendiente: script de entrenamiento y evaluación de ambos modelos, tabla de
-  experimentos y demo.
+- Modelos `SimpleRNN` y `GRU` (`src/entrega2_rnn/model.py`).
+- Experimentos, entrenamiento, evaluación comparativa y demo
+  (`src/entrega2_rnn/`).
+- Embeddings preentrenados GloVe Twitter y estudio con varias semillas.
+- Pendiente: reporte técnico y presentación.
 ![alt text](image.png)

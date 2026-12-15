@@ -13,7 +13,7 @@ env/
 # Notebooks
 .ipynb_checkpoints/
 
-# Datos descargados con download_data_rnn (copia cruda de Kaggle)
+# Datos descargados con src/entrega2_rnn/download_data.py (copia cruda de Kaggle)
 data/raw/
 
 # Modelos guardados fuera de artifacts/

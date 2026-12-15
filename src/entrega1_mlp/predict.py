@@ -1,7 +1,7 @@
 """Demo ejecutable para predecir el sentimiento de un tweet.
 
 Uso:
-    python src/predict.py "I love this airline!"
+    python src/entrega1_mlp/predict.py "I love this airline!"
 """
 
 import argparse
@@ -12,8 +12,8 @@ from tensorflow import keras
 
 from preprocess import limpiar
 
-ROOT = Path(__file__).resolve().parent.parent
-ARTIFACTS = ROOT / "artifacts"
+ROOT = Path(__file__).resolve().parent.parent.parent  # raíz del proyecto
+ARTIFACTS = ROOT / "artifacts" / "entrega1"
 
 
 def main():
@@ -25,7 +25,7 @@ def main():
     preprocessing_path = ARTIFACTS / "preprocessing.pkl"
     if not model_path.exists() or not preprocessing_path.exists():
         raise FileNotFoundError(
-            "Faltan artefactos. Ejecuta primero: python src/train.py"
+            "Faltan artefactos. Ejecuta primero: python src/entrega1_mlp/train.py"
         )
 
     with open(preprocessing_path, "rb") as file:

@@ -1,0 +1,22 @@
+{
+  "rnn": {
+    "embeddings": "glove",
+    "entrenar_embedding": true
+  },
+  "gru": {
+    "embeddings": "glove",
+    "entrenar_embedding": true
+  },
+  "rnn_desde_cero": {},
+  "rnn_glove": {
+    "embeddings": "glove",
+    "entrenar_embedding": true
+  },
+  "gru_desde_cero": {
+    "units": 32
+  },
+  "gru_glove": {
+    "embeddings": "glove",
+    "entrenar_embedding": true
+  }
+}

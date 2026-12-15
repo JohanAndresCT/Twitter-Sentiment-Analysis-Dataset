@@ -27,7 +27,7 @@ def cargar_datos(max_features=10000, data_dir=None):
     data_dir = (
         Path(data_dir)
         if data_dir
-        else Path(__file__).resolve().parent.parent / "data"
+        else Path(__file__).resolve().parent.parent.parent / "data"
     )
     train = pd.read_csv(data_dir / "train.csv")
     val = pd.read_csv(data_dir / "val.csv")

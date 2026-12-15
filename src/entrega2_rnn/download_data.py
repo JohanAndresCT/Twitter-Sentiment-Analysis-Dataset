@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 
 RAW_DIR = Path("data/raw")
-TARGET = RAW_DIR / "tweets.csv"
+TARGET = RAW_DIR / "Tweets.csv"
 
 def main():
     if TARGET.exists():
