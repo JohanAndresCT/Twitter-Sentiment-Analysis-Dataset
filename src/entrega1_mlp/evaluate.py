@@ -1,7 +1,7 @@
 """Evalúa el modelo en test y genera métricas y figuras.
 
-Ejecutar después de ``python src/train.py``:
-    python src/evaluate.py
+Ejecutar después de ``python src/entrega1_mlp/train.py``:
+    python src/entrega1_mlp/evaluate.py
 """
 
 import json
@@ -22,8 +22,8 @@ from tensorflow import keras
 
 from preprocess import limpiar
 
-ROOT = Path(__file__).resolve().parent.parent
-ARTIFACTS = ROOT / "artifacts"
+ROOT = Path(__file__).resolve().parent.parent.parent  # raíz del proyecto
+ARTIFACTS = ROOT / "artifacts" / "entrega1"
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
     preprocessing_path = ARTIFACTS / "preprocessing.pkl"
     if not model_path.exists() or not preprocessing_path.exists():
         raise FileNotFoundError(
-            "Faltan artefactos. Ejecuta primero: python src/train.py"
+            "Faltan artefactos. Ejecuta primero: python src/entrega1_mlp/train.py"
         )
 
     test = pd.read_csv(ROOT / "data" / "test.csv")
@@ -55,7 +55,7 @@ def main():
     }
     print(json.dumps(metrics, indent=2))
 
-    ARTIFACTS.mkdir(exist_ok=True)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
     (ARTIFACTS / "metrics.json").write_text(
         json.dumps(metrics, indent=2), encoding="utf-8"
     )

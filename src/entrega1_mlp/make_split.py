@@ -2,7 +2,7 @@
 make_split.py
 Descarga el dataset Twitter Airline Sentiment y genera los splits
 train / val / test que usará todo el equipo.
-Ejecutar desde la raíz del proyecto: python src/make_split.py
+Ejecutar desde la raíz del proyecto: python src/entrega1_mlp/make_split.py
 """
 import os
 import shutil

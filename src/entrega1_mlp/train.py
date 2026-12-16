@@ -1,7 +1,7 @@
 """Entrena el MLP y guarda todo lo necesario para evaluar y predecir.
 
 Ejecutar desde cualquier directorio:
-    python src/train.py
+    python src/entrega1_mlp/train.py
 """
 
 import pickle
@@ -17,8 +17,8 @@ from model import construir_mlp
 from preprocess import cargar_datos
 
 SEED = 42
-ROOT = Path(__file__).resolve().parent.parent
-ARTIFACTS = ROOT / "artifacts"
+ROOT = Path(__file__).resolve().parent.parent.parent  # raíz del proyecto
+ARTIFACTS = ROOT / "artifacts" / "entrega1"
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
     ) = cargar_datos(data_dir=ROOT / "data")
 
     model = construir_mlp(input_dim=x_train.shape[1])
-    ARTIFACTS.mkdir(exist_ok=True)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
     callbacks = [
         keras.callbacks.EarlyStopping(
             monitor="val_loss", patience=3, restore_best_weights=True

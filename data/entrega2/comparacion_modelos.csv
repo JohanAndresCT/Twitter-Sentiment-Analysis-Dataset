@@ -1,0 +1,4 @@
+modelo,parametros,epocas,test_accuracy,test_f1_macro,test_f1_weighted,f1_negative,f1_neutral,f1_positive
+MLP (TF-IDF),1288579,15,0.7894,0.7285,0.7921,0.8741,0.6098,0.7016
+SimpleRNN + GloVe,524455,11,0.7987,0.7404,0.8015,0.8802,0.6258,0.7152
+GRU + GloVe,545767,7,0.8108,0.7511,0.8098,0.8856,0.639,0.7286
